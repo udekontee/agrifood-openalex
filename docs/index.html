@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agrifood science: an OpenAlex analysis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{--bg:#f1f4f2;--panel:#fbfcfb;--ink:#14231f;--mute:#5b6b66;--line:#d3dcd8;--acc:#1f6f5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;margin:0}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.12;max-width:20em}
+h2{font-size:20px;margin-bottom:4px}
+.lede{color:var(--mute);max-width:64ch;margin:10px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 14px}
+.bar label{font-size:13.5px;color:var(--mute)}
+select,button{font:inherit;padding:7px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border:1px solid var(--line);background:var(--panel)}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font:600 28px "Source Serif 4",Georgia,serif}
+.kpi span{color:var(--mute);font-size:13px}
+section.p{background:var(--panel);border:1px solid var(--line);padding:16px;margin-top:16px}
+section.p p{margin:0 0 10px;color:var(--mute);font-size:13.5px;max-width:70ch}
+ul{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:14px;max-width:75ch}
+li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Where is agrifood science growing, and who leads it?</h1>
+<p class="lede">Eight agrifood research themes, 2015 to 2025, built from OpenAlex. Data retrieved 21 December 2026. Article counts are exact. Country results come from a seeded random sample of works.</p>
+
+<div class="bar">
+<label for="theme">Research theme</label>
+<select id="theme"></select>
+<button id="reset" type="button">Show all themes</button>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<section class="p">
+<h2>Output over time</h2>
+<p id="c1note"></p>
+<div id="c1"></div>
+</section>
+
+<section class="p">
+<h2>Country output and citation impact</h2>
+<p id="c2note"></p>
+<div id="c2"></div>
+</section>
+
+<section class="p">
+<h2>Method and limits</h2>
+<ul>
+<li>Articles come from the OpenAlex works API. Each theme is a keyword query on titles and abstracts, listed in the project's config file.</li>
+<li>Yearly counts are exact. Country and impact results use up to 100 randomly sampled works per theme and year, so they are estimates.</li>
+<li>FWCI (field-weighted citation impact) is supplied by OpenAlex. 1.0 is the world average for the field and year. The median is shown because a few highly cited papers pull the mean up.</li>
+<li>A paper counts for every country among its authors. Only works with author affiliation data are included, about 85 percent of the sample.</li>
+<li>Keyword queries miss papers that use other vocabulary, and the broader queries, such as digital agriculture, include some off-topic papers.</li>
+<li>Several themes rise sharply in 2024 and 2025. Possible causes include indexing changes in OpenAlex as well as real growth. This was not tested here.</li>
+<li>Policy citations and altmetrics are not part of OpenAlex and are not shown.</li>
+</ul>
+</section>
+</div>
+
+<script>
+const D = {"years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "themes": ["Climate-smart agriculture", "Crop genomics", "Digital agriculture and AI", "Aquaculture", "Soil health", "Livestock and One Health", "Food loss and waste", "Nutrition and diets"], "volume": {"Climate-smart agriculture": [68, 88, 135, 158, 208, 237, 274, 341, 445, 758, 1548], "Crop genomics": [721, 787, 947, 905, 1137, 1286, 1545, 1613, 1697, 2027, 2686], "Digital agriculture and AI": [991, 1063, 1195, 1583, 2254, 2858, 3577, 4446, 5654, 8667, 14224], "Aquaculture": [3610, 3962, 4026, 4346, 5173, 6055, 6860, 6898, 7674, 9209, 13271], "Soil health": [1233, 1277, 1479, 1691, 1887, 2201, 2492, 2815, 3349, 5182, 8153], "Livestock and One Health": [120, 163, 143, 160, 241, 316, 356, 413, 411, 502, 847], "Food loss and waste": [798, 913, 1099, 1183, 1468, 1864, 2166, 2424, 2648, 3223, 3963], "Nutrition and diets": [1137, 1249, 1456, 1621, 1890, 2430, 2650, 2881, 3020, 3363, 4256]}, "kpis": {"All themes": {"total": 220340, "sampled": 8685, "median": 0.882, "growth": 0.18886223209118325}, "Climate-smart agriculture": {"total": 4260, "sampled": 1056, "median": 0.7767999999999999, "growth": 0.36686682945866056}, "Crop genomics": {"total": 15351, "sampled": 1100, "median": 1.1298499999999998, "growth": 0.14055721032624735}, "Digital agriculture and AI": {"total": 46512, "sampled": 1100, "median": 0.9767, "growth": 0.3052533271306668}, "Aquaculture": {"total": 71084, "sampled": 1100, "median": 0.6641, "growth": 0.13904175496311488}, "Soil health": {"total": 31759, "sampled": 1100, "median": 1.0379999999999998, "growth": 0.20791239157236796}, "Livestock and One Health": {"total": 3672, "sampled": 1100, "median": 0.9537, "growth": 0.21582261269760483}, "Food loss and waste": {"total": 21749, "sampled": 1100, "median": 0.92855, "growth": 0.17382165731683408}, "Nutrition and diets": {"total": 25953, "sampled": 1100, "median": 0.7078500000000001, "growth": 0.14110107750540535}}, "countries": {"All themes": [{"c": "CN", "n": 1252, "med": 1.604, "mean": 3.002}, {"c": "US", "n": 1229, "med": 1.781, "mean": 4.131}, {"c": "IN", "n": 1037, "med": 0.567, "mean": 2.049}, {"c": "GB", "n": 456, "med": 2.306, "mean": 4.647}, {"c": "DE", "n": 329, "med": 2.216, "mean": 4.138}, {"c": "IT", "n": 310, "med": 2.015, "mean": 4.644}, {"c": "AU", "n": 301, "med": 2.058, "mean": 4.814}, {"c": "FR", "n": 281, "med": 2.42, "mean": 4.797}, {"c": "BR", "n": 254, "med": 1.173, "mean": 2.622}, {"c": "KE", "n": 232, "med": 2.12, "mean": 5.283}, {"c": "ID", "n": 232, "med": 0.432, "mean": 1.169}, {"c": "ES", "n": 229, "med": 2.07, "mean": 3.273}, {"c": "CA", "n": 222, "med": 1.578, "mean": 2.969}, {"c": "NL", "n": 193, "med": 3.416, "mean": 6.434}, {"c": "KR", "n": 191, "med": 0.849, "mean": 1.771}], "Climate-smart agriculture": [{"c": "IN", "n": 218, "med": 0.591, "mean": 2.483}, {"c": "KE", "n": 99, "med": 3.321, "mean": 5.325}, {"c": "US", "n": 97, "med": 2.979, "mean": 5.382}, {"c": "ET", "n": 55, "med": 3.271, "mean": 4.623}, {"c": "NG", "n": 55, "med": 1.279, "mean": 4.565}, {"c": "FR", "n": 52, "med": 5.246, "mean": 6.617}, {"c": "GB", "n": 46, "med": 5.217, "mean": 6.77}, {"c": "ZA", "n": 41, "med": 2.45, "mean": 4.26}, {"c": "NL", "n": 40, "med": 4.873, "mean": 8.923}, {"c": "MX", "n": 39, "med": 7.019, "mean": 7.536}, {"c": "CN", "n": 37, "med": 3.226, "mean": 5.116}, {"c": "CO", "n": 34, "med": 7.636, "mean": 8.319}, {"c": "GH", "n": 33, "med": 3.026, "mean": 5.112}, {"c": "AU", "n": 30, "med": 3.999, "mean": 6.715}, {"c": "DE", "n": 29, "med": 2.461, "mean": 4.365}], "Crop genomics": [{"c": "CN", "n": 297, "med": 1.698, "mean": 2.924}, {"c": "US", "n": 229, "med": 2.069, "mean": 3.552}, {"c": "IN", "n": 140, "med": 0.688, "mean": 1.961}, {"c": "AU", "n": 56, "med": 2.62, "mean": 4.928}, {"c": "DE", "n": 53, "med": 2.8, "mean": 4.873}, {"c": "GB", "n": 52, "med": 2.393, "mean": 3.942}, {"c": "KR", "n": 43, "med": 1.032, "mean": 2.607}, {"c": "JP", "n": 40, "med": 1.708, "mean": 4.95}, {"c": "BR", "n": 39, "med": 0.782, "mean": 1.554}, {"c": "FR", "n": 36, "med": 2.815, "mean": 4.295}, {"c": "CA", "n": 35, "med": 1.629, "mean": 3.016}, {"c": "IT", "n": 32, "med": 1.64, "mean": 3.299}, {"c": "ES", "n": 32, "med": 2.831, "mean": 3.517}, {"c": "RU", "n": 29, "med": 0.433, "mean": 0.841}, {"c": "PK", "n": 26, "med": 0.775, "mean": 3.097}], "Digital agriculture and AI": [{"c": "CN", "n": 182, "med": 1.476, "mean": 3.329}, {"c": "IN", "n": 174, "med": 0.71, "mean": 2.753}, {"c": "US", "n": 140, "med": 2.124, "mean": 6.404}, {"c": "BR", "n": 46, "med": 1.918, "mean": 3.297}, {"c": "DE", "n": 39, "med": 2.408, "mean": 4.449}, {"c": "IR", "n": 35, "med": 1.015, "mean": 1.855}, {"c": "IT", "n": 35, "med": 3.061, "mean": 7.725}, {"c": "GB", "n": 34, "med": 2.627, "mean": 6.366}, {"c": "AU", "n": 31, "med": 2.015, "mean": 5.238}, {"c": "ES", "n": 30, "med": 2.765, "mean": 5.291}, {"c": "ID", "n": 26, "med": 0.511, "mean": 2.587}, {"c": "KR", "n": 26, "med": 1.734, "mean": 3.005}, {"c": "CA", "n": 26, "med": 0.962, "mean": 3.496}, {"c": "RU", "n": 23, "med": 0.134, "mean": 3.118}, {"c": "NL", "n": 21, "med": 3.177, "mean": 10.046}], "Aquaculture": [{"c": "CN", "n": 216, "med": 1.171, "mean": 1.563}, {"c": "US", "n": 83, "med": 1.229, "mean": 1.925}, {"c": "ID", "n": 78, "med": 0.316, "mean": 0.886}, {"c": "IN", "n": 69, "med": 0.36, "mean": 1.25}, {"c": "ES", "n": 39, "med": 1.698, "mean": 2.514}, {"c": "GB", "n": 38, "med": 1.541, "mean": 2.985}, {"c": "NO", "n": 36, "med": 2.591, "mean": 3.733}, {"c": "AU", "n": 36, "med": 2.09, "mean": 3.554}, {"c": "KR", "n": 35, "med": 0.528, "mean": 0.945}, {"c": "FR", "n": 31, "med": 1.903, "mean": 2.629}, {"c": "BR", "n": 31, "med": 0.826, "mean": 1.289}, {"c": "JP", "n": 30, "med": 0.869, "mean": 1.905}, {"c": "DE", "n": 30, "med": 1.719, "mean": 2.324}, {"c": "VN", "n": 26, "med": 0.812, "mean": 1.41}, {"c": "EG", "n": 23, "med": 0.885, "mean": 2.034}], "Soil health": [{"c": "CN", "n": 260, "med": 1.978, "mean": 3.318}, {"c": "US", "n": 205, "med": 1.64, "mean": 4.936}, {"c": "IN", "n": 178, "med": 0.574, "mean": 1.473}, {"c": "DE", "n": 50, "med": 2.531, "mean": 6.219}, {"c": "AU", "n": 46, "med": 2.751, "mean": 5.894}, {"c": "GB", "n": 44, "med": 3.131, "mean": 6.629}, {"c": "FR", "n": 36, "med": 2.821, "mean": 7.498}, {"c": "BR", "n": 32, "med": 1.707, "mean": 5.963}, {"c": "ES", "n": 30, "med": 1.993, "mean": 3.546}, {"c": "CA", "n": 29, "med": 1.434, "mean": 2.308}, {"c": "IT", "n": 24, "med": 1.416, "mean": 7.966}, {"c": "JP", "n": 23, "med": 1.479, "mean": 3.228}, {"c": "CH", "n": 19, "med": 4.82, "mean": 5.474}, {"c": "NL", "n": 18, "med": 4.192, "mean": 5.11}, {"c": "BE", "n": 18, "med": 3.642, "mean": 4.394}], "Livestock and One Health": [{"c": "US", "n": 177, "med": 1.409, "mean": 3.995}, {"c": "GB", "n": 127, "med": 1.825, "mean": 3.607}, {"c": "IN", "n": 84, "med": 0.354, "mean": 2.733}, {"c": "IT", "n": 74, "med": 1.851, "mean": 3.692}, {"c": "CN", "n": 73, "med": 1.863, "mean": 4.318}, {"c": "DE", "n": 72, "med": 2.138, "mean": 2.966}, {"c": "FR", "n": 58, "med": 1.379, "mean": 2.852}, {"c": "KE", "n": 58, "med": 1.954, "mean": 5.005}, {"c": "CA", "n": 49, "med": 1.249, "mean": 2.031}, {"c": "ES", "n": 46, "med": 2.137, "mean": 2.544}, {"c": "CH", "n": 35, "med": 2.018, "mean": 4.56}, {"c": "TH", "n": 33, "med": 1.344, "mean": 2.94}, {"c": "BR", "n": 33, "med": 0.766, "mean": 1.668}, {"c": "NL", "n": 32, "med": 2.975, "mean": 4.032}, {"c": "BE", "n": 32, "med": 2.328, "mean": 8.223}], "Food loss and waste": [{"c": "CN", "n": 146, "med": 1.575, "mean": 2.763}, {"c": "US", "n": 105, "med": 1.893, "mean": 2.81}, {"c": "IT", "n": 65, "med": 2.713, "mean": 3.436}, {"c": "IN", "n": 58, "med": 0.69, "mean": 1.554}, {"c": "ID", "n": 56, "med": 0.423, "mean": 0.837}, {"c": "GB", "n": 54, "med": 2.608, "mean": 6.199}, {"c": "KR", "n": 36, "med": 1.009, "mean": 1.233}, {"c": "MY", "n": 33, "med": 0.81, "mean": 2.519}, {"c": "DE", "n": 29, "med": 2.739, "mean": 4.048}, {"c": "FR", "n": 29, "med": 1.813, "mean": 3.917}, {"c": "JP", "n": 27, "med": 1.43, "mean": 2.237}, {"c": "ES", "n": 26, "med": 3.18, "mean": 3.997}, {"c": "AU", "n": 24, "med": 1.568, "mean": 1.998}, {"c": "CA", "n": 24, "med": 2.551, "mean": 4.419}, {"c": "NL", "n": 23, "med": 3.416, "mean": 8.705}], "Nutrition and diets": [{"c": "US", "n": 203, "med": 1.823, "mean": 3.566}, {"c": "IN", "n": 134, "med": 0.307, "mean": 1.386}, {"c": "GB", "n": 69, "med": 2.113, "mean": 3.829}, {"c": "AU", "n": 48, "med": 1.528, "mean": 4.781}, {"c": "BR", "n": 47, "med": 1.369, "mean": 2.026}, {"c": "CN", "n": 47, "med": 1.872, "mean": 4.433}, {"c": "ET", "n": 46, "med": 1.719, "mean": 2.424}, {"c": "DE", "n": 33, "med": 1.935, "mean": 3.837}, {"c": "IT", "n": 32, "med": 1.85, "mean": 4.49}, {"c": "ID", "n": 29, "med": 0.695, "mean": 1.506}, {"c": "KE", "n": 29, "med": 1.206, "mean": 3.559}, {"c": "CA", "n": 28, "med": 2.394, "mean": 3.794}, {"c": "ES", "n": 28, "med": 1.232, "mean": 2.448}, {"c": "ZA", "n": 26, "med": 1.634, "mean": 2.688}, {"c": "NL", "n": 26, "med": 2.184, "mean": 4.135}]}};
+const ALL = "All themes";
+const COLORS = ["#1f6f5f","#b7791f","#3b6fb0","#2a9bb5","#8a5a2b","#a63d2f","#7a5aa6","#c2557f"];
+const GREY = "#b3bfba";
+const INK = "#14231f";
+const FONT = {family: "IBM Plex Sans, system-ui, sans-serif", size: 13, color: INK};
+const names = new Intl.DisplayNames(["en"], {type: "region"});
+function nm(c){ try { return names.of(c) || c; } catch (e) { return c; } }
+function fmt(n){ return Number(n).toLocaleString("en-US"); }
+function $(id){ return document.getElementById(id); }
+let sel = ALL;
+
+function drawKpis(){
+  const k = D.kpis[sel];
+  const items = [
+    [fmt(k.total), "articles matched, " + D.years[0] + " to " + D.years[D.years.length - 1]],
+    [fmt(k.sampled), "works analysed in the sample"],
+    [k.median === null ? "n/a" : k.median.toFixed(2), "median FWCI of the sample"],
+    [(k.growth * 100).toFixed(1) + "%", "yearly growth in output"]
+  ];
+  $("kpis").innerHTML = items.map(function(i){
+    return '<div class="kpi"><b>' + i[0] + '</b><span>' + i[1] + '</span></div>';
+  }).join("");
+}
+
+function drawLine(){
+  const order = D.themes.map(function(_, i){ return i; });
+  order.sort(function(a, b){ return (D.themes[a] === sel) - (D.themes[b] === sel); });
+  const traces = order.map(function(i){
+    const t = D.themes[i];
+    const on = sel === ALL || sel === t;
+    return {
+      x: D.years, y: D.volume[t], name: t, mode: "lines+markers", type: "scatter",
+      line: {color: on ? COLORS[i % COLORS.length] : GREY, width: sel === t ? 3.5 : (on ? 2 : 1)},
+      marker: {size: sel === t ? 7 : 4},
+      opacity: on ? 1 : 0.6,
+      hovertemplate: "%{y:,} articles in %{x}<extra>" + t + "</extra>"
+    };
+  });
+  const layout = {
+    font: FONT, height: 400, margin: {l: 60, r: 10, t: 10, b: 40},
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    yaxis: {title: "Articles per year", gridcolor: "#d3dcd8", rangemode: "tozero"},
+    xaxis: {dtick: 2, gridcolor: "#eef2f0"},
+    legend: {orientation: "h", y: -0.2}, hovermode: "closest"
+  };
+  Plotly.react("c1", traces, layout, {displayModeBar: false, responsive: true});
+  const first = D.years[0], last = D.years[D.years.length - 1];
+  if (sel === ALL) {
+    $("c1note").textContent = "Exact yearly article counts per theme. Click a legend entry to hide a theme, or pick one above to highlight it.";
+  } else {
+    const v = D.volume[sel];
+    $("c1note").textContent = sel + ": " + fmt(v[0]) + " articles in " + first + ", rising to " + fmt(v[v.length - 1]) + " in " + last + ".";
+  }
+}
+
+function drawCountries(){
+  const rows = D.countries[sel].slice(0, 15);
+  if (!rows.length) {
+    Plotly.purge("c2");
+    $("c2").innerHTML = "<p>Too few sampled papers with country data for this theme.</p>";
+    $("c2note").textContent = "";
+    return;
+  }
+  const maxn = Math.max.apply(null, rows.map(function(r){ return r.n; }));
+  const trace = {
+    type: "scatter", mode: "markers",
+    x: rows.map(function(r){ return r.med; }),
+    y: rows.map(function(r){ return nm(r.c); }),
+    marker: {size: rows.map(function(r){ return 8 + 24 * Math.sqrt(r.n / maxn); }), color: "#1f6f5f", opacity: 0.75},
+    customdata: rows.map(function(r){ return [r.n, r.mean]; }),
+    hovertemplate: "%{y}<br>median FWCI %{x:.2f}<br>mean FWCI %{customdata[1]:.2f}<br>%{customdata[0]} sampled papers<extra></extra>"
+  };
+  const layout = {
+    font: FONT, height: 520, margin: {l: 130, r: 20, t: 10, b: 50},
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    yaxis: {autorange: "reversed", gridcolor: "#eef2f0"},
+    xaxis: {title: "Median FWCI (1.0 is the world average)", gridcolor: "#d3dcd8", zeroline: false, rangemode: "tozero"},
+    shapes: [{type: "line", x0: 1, x1: 1, y0: 0, y1: 1, yref: "paper", line: {dash: "dash", color: "#5b6b66"}}]
+  };
+  $("c2").innerHTML = "";
+  Plotly.react("c2", [trace], layout, {displayModeBar: false, responsive: true});
+  $("c2note").textContent = "The 15 countries with the most sampled papers" + (sel === ALL ? "" : " in " + sel) + ". Dot size shows the number of papers and position shows median FWCI.";
+}
+
+function draw(){ drawKpis(); drawLine(); drawCountries(); }
+
+const select = $("theme");
+select.innerHTML = [ALL].concat(D.themes).map(function(t){ return '<option value="' + t + '">' + t + '</option>'; }).join("");
+select.addEventListener("change", function(){ sel = select.value; draw(); });
+$("reset").addEventListener("click", function(){ sel = ALL; select.value = ALL; draw(); });
+draw();
+</script>
+</body>
+</html>
