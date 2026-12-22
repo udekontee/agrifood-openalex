@@ -42,7 +42,7 @@ li{margin-bottom:4px}
 <body>
 <div class="wrap">
 <h1>Where is agrifood science growing, and who leads it?</h1>
-<p class="lede">Eight agrifood research themes, __Y0__ to __Y1__, built from OpenAlex. Data retrieved __DATE__. Article counts are exact. Country results come from a seeded random sample of works.</p>
+<p class="lede">Eight agrifood research themes, __Y0__ to __Y1__, built from OpenAlex. Data retrieved __DATE__. Article counts are exact. Country results come from a seeded random sample of works. <a href="analysis.html">See topics and collaboration</a>.</p>
 
 <div class="bar">
 <label for="theme">Research theme</label>
@@ -233,3 +233,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+
