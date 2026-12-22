@@ -1,0 +1,212 @@
+[
+ {
+  "topic": 1,
+  "terms": [
+   "genome",
+   "genetic",
+   "gene",
+   "genes",
+   "breeding",
+   "rice",
+   "genomic",
+   "plant"
+  ],
+  "label": "genome, genetic, gene",
+  "papers": 1262,
+  "share": 0.146,
+  "main_themes": {
+   "Crop genomics": 1022,
+   "Aquaculture": 103,
+   "Nutrition and diets": 48
+  }
+ },
+ {
+  "topic": 6,
+  "terms": [
+   "dietary",
+   "diet",
+   "healthy",
+   "health",
+   "children",
+   "women",
+   "dietary diversity",
+   "diversity"
+  ],
+  "label": "dietary, diet, healthy",
+  "papers": 1168,
+  "share": 0.135,
+  "main_themes": {
+   "Nutrition and diets": 918,
+   "Livestock and One Health": 129,
+   "Food loss and waste": 82
+  }
+ },
+ {
+  "topic": 8,
+  "terms": [
+   "resistance",
+   "antimicrobial",
+   "isolates",
+   "livestock",
+   "antimicrobial resistance",
+   "amr",
+   "coli",
+   "resistant"
+  ],
+  "label": "resistance, antimicrobial, isolates",
+  "papers": 988,
+  "share": 0.114,
+  "main_themes": {
+   "Livestock and One Health": 904,
+   "Aquaculture": 42,
+   "Crop genomics": 19
+  }
+ },
+ {
+  "topic": 2,
+  "terms": [
+   "climate",
+   "smart",
+   "climate smart",
+   "climate change",
+   "farmers",
+   "csa",
+   "change",
+   "practices"
+  ],
+  "label": "climate, smart, climate smart",
+  "papers": 973,
+  "share": 0.112,
+  "main_themes": {
+   "Climate-smart agriculture": 865,
+   "Nutrition and diets": 38,
+   "Soil health": 25
+  }
+ },
+ {
+  "topic": 7,
+  "terms": [
+   "fish",
+   "aquaculture",
+   "water",
+   "growth",
+   "feed",
+   "species",
+   "farming",
+   "protein"
+  ],
+  "label": "fish, aquaculture, water",
+  "papers": 896,
+  "share": 0.103,
+  "main_themes": {
+   "Aquaculture": 797,
+   "Food loss and waste": 43,
+   "Nutrition and diets": 36
+  }
+ },
+ {
+  "topic": 5,
+  "terms": [
+   "waste",
+   "anaerobic",
+   "digestion",
+   "anaerobic digestion",
+   "solid",
+   "biogas",
+   "waste management",
+   "composting"
+  ],
+  "label": "waste, anaerobic, digestion",
+  "papers": 853,
+  "share": 0.099,
+  "main_themes": {
+   "Food loss and waste": 821,
+   "Aquaculture": 10,
+   "Soil health": 10
+  }
+ },
+ {
+  "topic": 4,
+  "terms": [
+   "soil",
+   "soil health",
+   "organic",
+   "health",
+   "microbial",
+   "nutrient",
+   "soils",
+   "properties"
+  ],
+  "label": "soil, soil health, organic",
+  "papers": 757,
+  "share": 0.087,
+  "main_themes": {
+   "Soil health": 602,
+   "Digital agriculture and AI": 76,
+   "Climate-smart agriculture": 40
+  }
+ },
+ {
+  "topic": 0,
+  "terms": [
+   "learning",
+   "machine",
+   "machine learning",
+   "deep",
+   "crop",
+   "deep learning",
+   "classification",
+   "precision"
+  ],
+  "label": "learning, machine, machine learning",
+  "papers": 710,
+  "share": 0.082,
+  "main_themes": {
+   "Digital agriculture and AI": 516,
+   "Food loss and waste": 52,
+   "Aquaculture": 43
+  }
+ },
+ {
+  "topic": 9,
+  "terms": [
+   "land",
+   "remote",
+   "sensing",
+   "remote sensing",
+   "water",
+   "cover",
+   "area",
+   "land cover"
+  ],
+  "label": "land, remote, sensing",
+  "papers": 578,
+  "share": 0.067,
+  "main_themes": {
+   "Digital agriculture and AI": 442,
+   "Aquaculture": 47,
+   "Climate-smart agriculture": 38
+  }
+ },
+ {
+  "topic": 3,
+  "terms": [
+   "carbon",
+   "soil carbon",
+   "soil",
+   "soc",
+   "sequestration",
+   "organic carbon",
+   "organic",
+   "stocks"
+  ],
+  "label": "carbon, soil carbon, soil",
+  "papers": 473,
+  "share": 0.055,
+  "main_themes": {
+   "Soil health": 401,
+   "Climate-smart agriculture": 38,
+   "Food loss and waste": 17
+  }
+ }
+]
